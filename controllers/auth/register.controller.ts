@@ -1,11 +1,11 @@
 import { Response } from "express";
-import { asyncHandler, successResponse } from "../../handler/asyncHandler";
-import type { AuthenticatedRequest } from "../../types/global.types";
-import { validateFields } from "../../utils/validation.utils";
+import { asyncHandler, successResponse } from "../../handler/asyncHandler.js";
+import type { AuthenticatedRequest } from "../../types/global.types.js";
+import { validateFields } from "../../utils/validation.utils.js";
 
 import bcrypt from "bcrypt";
-import UsersModel from "../../models/auth/userModel";
-import { controllerHandleError } from "../../errors/controllerErrorHandler";
+import UsersModel from "../../models/auth/userModel.js";
+import { controllerHandleError } from "../../errors/controllerErrorHandler.js";
 
 // ===================================================
 // ============ REGISTER AS USER HERE ================

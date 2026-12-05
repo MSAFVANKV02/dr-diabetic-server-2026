@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import glucoseRoutes from "./gluco-meter-router";
+import glucoseRoutes from "./gluco-meter-router.js";
 import authRoutes from "./auth.route.js";
 
 const router = Router();

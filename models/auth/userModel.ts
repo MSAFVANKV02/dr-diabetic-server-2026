@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import { IUserModelType } from "./type";
+import { IUserModelType } from "./type.js";
 
 const userSchema = new Schema<IUserModelType>(
   {

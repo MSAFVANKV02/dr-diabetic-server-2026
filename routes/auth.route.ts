@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { registerAsUserController } from "../controllers/auth/register.controller";
-import { loginAsUserController } from "../controllers/auth/loginAsUser.controller";
-import { verifyToken } from "../middleware/authMiddleWare";
-import { getCurrentUserController } from "../controllers/auth/currentUser.controller";
+import { registerAsUserController } from "../controllers/auth/register.controller.js";
+import { loginAsUserController } from "../controllers/auth/loginAsUser.controller.js";
+import { verifyToken } from "../middleware/authMiddleWare.js";
+import { getCurrentUserController } from "../controllers/auth/currentUser.controller.js";
 
 const router = Router();
 

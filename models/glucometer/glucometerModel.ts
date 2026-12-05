@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import { IGlucometerModalType } from "./type";
+import { IGlucometerModalType } from "./type.js";
 
 const glucoMeterModel = new Schema<IGlucometerModalType>(
   {
