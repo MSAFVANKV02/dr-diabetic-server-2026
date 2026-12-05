@@ -1,7 +1,7 @@
 import { Response } from "express";
-import { asyncHandler, successResponse } from "../../handler/asyncHandler";
-import type { AuthenticatedRequest } from "../../types/global.types";
-import UsersModel from "../../models/auth/userModel";
+import { asyncHandler, successResponse } from "../../handler/asyncHandler.js";
+import type { AuthenticatedRequest } from "../../types/global.types.js";
+import UsersModel from "../../models/auth/userModel.js";
 
 // ===================================================
 // =========== GET CURRENT LOGGED USER ================

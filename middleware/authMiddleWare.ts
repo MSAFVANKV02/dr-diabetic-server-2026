@@ -1,9 +1,9 @@
 import { Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
-import { AuthUserPayload, UserRole } from "../models/auth/type";
-import { UsersModel } from "../models/auth/userModel";
-import type { AuthenticatedRequest } from "../types/global.types";
+import { AuthUserPayload, UserRole } from "../models/auth/type.js";
+import { UsersModel } from "../models/auth/userModel.js";
+import type { AuthenticatedRequest } from "../types/global.types.js";
 
 // =====================================================
 // ================= VERIFY TOKEN ======================

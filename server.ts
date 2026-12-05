@@ -9,9 +9,9 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import bodyParser from "body-parser";
 import path from "path";
-import connectDB from "./connection/db";
+import connectDB from "./connection/db.js";
 import routes from "./routes";
-import { controllerHandleError } from "./errors/controllerErrorHandler";
+import { controllerHandleError } from "./errors/controllerErrorHandler.js";
 
 dotenv.config();
 

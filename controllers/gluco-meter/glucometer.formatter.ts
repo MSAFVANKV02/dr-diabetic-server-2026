@@ -5,7 +5,7 @@ import {
   formatDateTime,
   getDatePart,
   getTimePart,
-} from "../../utils/date/dateFormatter";
+} from "../../utils/date/dateFormatter.js";
 
 export const formatGlucoseReading = (reading: any, timeZone: string) => ({
   ...reading, // raw readingDate / readingTime stay for sorting and filtering

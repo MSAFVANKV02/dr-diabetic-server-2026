@@ -1,11 +1,11 @@
 import { Response } from "express";
 import bcrypt from "bcrypt";
-import { asyncHandler, successResponse } from "../../handler/asyncHandler";
-import type { AuthenticatedRequest } from "../../types/global.types";
-import { validateFields } from "../../utils/validation.utils";
-import UsersModel from "../../models/auth/userModel";
-import { controllerHandleError } from "../../errors/controllerErrorHandler";
-import { generateToken } from "../../utils/generateToken";
+import { asyncHandler, successResponse } from "../../handler/asyncHandler.js";
+import type { AuthenticatedRequest } from "../../types/global.types.js";
+import { validateFields } from "../../utils/validation.utils.js";
+import UsersModel from "../../models/auth/userModel.js";
+import { controllerHandleError } from "../../errors/controllerErrorHandler.js";
+import { generateToken } from "../../utils/generateToken.js";
 
 // ===================================================
 // ============ LOGIN AS USER HERE ====================

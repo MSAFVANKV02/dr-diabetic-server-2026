@@ -1,11 +1,11 @@
 import { Response } from "express";
 import { z } from "zod";
-import glucometerModel from "../../models/glucometer/glucometerModel";
-import { asyncHandler, successResponse } from "../../handler/asyncHandler";
-import { controllerHandleError } from "../../errors/controllerErrorHandler";
-import type { AuthenticatedRequest } from "../../types/global.types";
-import { resolveTimeZone, zonedToUtc } from "../../utils/date/dateFormatter";
-import { formatGlucoseReading } from "./glucometer.formatter";
+import glucometerModel from "../../models/glucometer/glucometerModel.js";
+import { asyncHandler, successResponse } from "../../handler/asyncHandler.js";
+import { controllerHandleError } from "../../errors/controllerErrorHandler.js";
+import type { AuthenticatedRequest } from "../../types/global.types.js";
+import { resolveTimeZone, zonedToUtc } from "../../utils/date/dateFormatter.js";
+import { formatGlucoseReading } from "./glucometer.formatter.js";
 import mongoose from "mongoose";
 
 // Zod schema for validating incoming glucometer readings

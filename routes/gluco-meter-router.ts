@@ -2,8 +2,8 @@ import { Router } from "express";
 import {
   createNewGlucometerReading,
   getMyGlucometerReadings,
-} from "../controllers/gluco-meter/glucometer.controller";
-import { verifyToken } from "../middleware/authMiddleWare";
+} from "../controllers/gluco-meter/glucometer.controller.js";
+import { verifyToken } from "../middleware/authMiddleWare.js";
 
 const router = Router();
 
