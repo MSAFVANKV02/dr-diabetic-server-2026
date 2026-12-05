@@ -46,6 +46,15 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use("/api", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.use("/api", routes);
 
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
