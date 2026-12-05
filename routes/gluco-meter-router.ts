@@ -11,6 +11,6 @@ const router = Router();
 router.use(verifyToken);
 
 router.post("/create", createNewGlucometerReading);
-router.get("/list", getMyGlucometerReadings);
+router.get("/records", getMyGlucometerReadings);
 
 export default router;

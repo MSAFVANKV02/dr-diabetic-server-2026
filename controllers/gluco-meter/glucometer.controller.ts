@@ -4,22 +4,34 @@ import glucometerModel from "../../models/glucometer/glucometerModel";
 import { asyncHandler, successResponse } from "../../handler/asyncHandler";
 import { controllerHandleError } from "../../errors/controllerErrorHandler";
 import type { AuthenticatedRequest } from "../../types/global.types";
-
+import { resolveTimeZone, zonedToUtc } from "../../utils/date/dateFormatter";
+import { formatGlucoseReading } from "./glucometer.formatter";
+import mongoose from "mongoose";
 
 // Zod schema for validating incoming glucometer readings
 const createGlucometerSchema = z.object({
-  glucoseValue: z.coerce
-    .number()
-    .min(10, "Glucose value must be at least 10 mg/dL")
-    .max(1000, "Glucose value cannot exceed 1000 mg/dL"),
-  date: z.string().min(1, "Reading date is required"),
+  glucoseValue: z.coerce.number().min(10).max(1000),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
   time: z.string().min(1, "Reading time is required"),
-  period: z
-    .string()
-    .min(1, "Reading period (e.g., Fasting, Post-Meal) is required"),
+  period: z.string().min(1, "Reading period is required"),
   notes: z.string().optional(),
-  patientId: z.string().optional(), // Optional: Used if a Doctor/Nurse logs for a patient
+  patientId: z.string().optional(),
+  timeZone: z.string().optional(),
 });
+
+const normalizeTime = (t: string): string | null => {
+  const m = /^(\d{1,2}):(\d{2})\s*([AaPp][Mm])?$/.exec(t.trim());
+  if (!m) return null;
+  let h = Number(m[1]);
+  const ap = m[3]?.toUpperCase();
+  if (ap) {
+    if (h < 1 || h > 12) return null;
+    if (ap === "PM" && h !== 12) h += 12;
+    if (ap === "AM" && h === 12) h = 0;
+  }
+  if (h > 23) return null;
+  return `${String(h).padStart(2, "0")}:${m[2]}`;
+};
 
 // =====================================================
 // ========== CREATE NEW GLUCOMETER READING ============
@@ -27,9 +39,7 @@ const createGlucometerSchema = z.object({
 export const createNewGlucometerReading = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
     try {
-      // 1. Validate request body
       const parsed = createGlucometerSchema.safeParse(req.body);
-
       if (!parsed.success) {
         return res.status(400).json({
           success: false,
@@ -40,61 +50,58 @@ export const createNewGlucometerReading = asyncHandler(
 
       const { glucoseValue, date, time, period, notes, patientId } =
         parsed.data;
+      const timeZone = resolveTimeZone(
+        parsed.data.timeZone ?? req.query.timeZone,
+      );
 
-      // 2. Determine target userId (Patient logging for self vs Staff logging for patient)
       const loggedInUser = req.user;
       if (!loggedInUser?.id) {
-        return res.status(401).json({
-          success: false,
-          message: "Unauthorized access",
-        });
+        return res
+          .status(401)
+          .json({ success: false, message: "Unauthorized access" });
       }
 
-      const isHospitalStaff = [
-        "DOCTOR",
-        "NURSE",
-        "ADMIN",
-        "SUPER_ADMIN",
-      ].includes(loggedInUser.role);
-      const targetUserId =
-        isHospitalStaff && patientId ? patientId : loggedInUser.id;
+      const isStaff = ["DOCTOR", "NURSE", "ADMIN", "SUPER_ADMIN"].includes(
+        loggedInUser.role,
+      );
+      const targetUserId = isStaff && patientId ? patientId : loggedInUser.id;
 
-      // 3. Parse readingDate
-      const parsedReadingDate = new Date(date);
-      if (isNaN(parsedReadingDate.getTime())) {
+      if (!mongoose.Types.ObjectId.isValid(targetUserId)) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Invalid patientId" });
+      }
+
+      const readingDate = new Date(`${date}T00:00:00.000Z`);
+      const normalized = normalizeTime(time);
+      const readingTime = normalized
+        ? zonedToUtc(date, normalized, timeZone)
+        : null;
+
+      if (isNaN(readingDate.getTime()) || !readingTime) {
         return res.status(400).json({
           success: false,
-          message: "Invalid date format provided",
+          message: "Invalid date or time (use YYYY-MM-DD and HH:mm)",
         });
       }
 
-      // 4. Save reading in MongoDB
       const newReading = await glucometerModel.create({
         userId: targetUserId,
         glucoseValue,
-        readingDate: parsedReadingDate,
-        readingTime: time,
+        readingDate,
+        readingTime,
         period,
         notes: notes || "",
       });
 
-      // return res.status(201).json({
-      //   success: true,
-      //   message: "Glucometer reading recorded successfully",
-      //   data: newReading,
-      // });
       return successResponse(
         res,
-        newReading,
+        formatGlucoseReading(newReading.toObject(), timeZone),
         "Glucometer reading recorded successfully",
       );
     } catch (error: any) {
       console.error("Error in createNewGlucometerReading:", error);
       return controllerHandleError(error, res);
-      // return res.status(500).json({
-      //   success: false,
-      //   message: error.message || "Internal server error",
-      // });
     }
   },
 );
@@ -102,26 +109,25 @@ export const createNewGlucometerReading = asyncHandler(
 // =====================================================
 // ========== GET USER GLUCOMETER READINGS =============
 // =====================================================
-export const getMyGlucometerReadings = async (
-  req: AuthenticatedRequest,
-  res: Response,
-) => {
-  try {
-    const userId = req.user?.id;
+export const getMyGlucometerReadings = asyncHandler(
+  async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      const timeZone = resolveTimeZone(req.query.timeZone);
 
-    const readings = await glucometerModel
-      .find({ userId })
-      .sort({ readingDate: -1, createdAt: -1 })
-      .lean();
+      const readings = await glucometerModel
+        .find({ userId })
+        .sort({ readingDate: -1, readingTime: -1 })
+        .lean();
 
-    return res.status(200).json({
-      success: true,
-      data: readings,
-    });
-  } catch (error: any) {
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Failed to fetch readings",
-    });
-  }
-};
+      return successResponse(
+        res,
+        readings.map((r) => formatGlucoseReading(r, timeZone)),
+        "Glucometer readings fetched successfully",
+      );
+    } catch (error: any) {
+      console.error("Get glucometer readings error:", error);
+      return controllerHandleError(error, res);
+    }
+  },
+);

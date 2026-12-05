@@ -2,7 +2,7 @@ import { Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { AuthUserPayload, UserRole } from "../models/auth/type";
-import  { UsersModel } from "../models/auth/userModel";
+import { UsersModel } from "../models/auth/userModel";
 import type { AuthenticatedRequest } from "../types/global.types";
 
 // =====================================================
@@ -11,14 +11,16 @@ import type { AuthenticatedRequest } from "../types/global.types";
 export const verifyToken = async (
   req: AuthenticatedRequest,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
+    const authHeader = req.headers.authorization;
+
     const token =
       req.cookies?.auth_token ||
-      req.headers.authorization?.startsWith("Bearer ")
-        ? req.headers.authorization?.split(" ")[1]
-        : req.cookies?.auth_token;
+      (authHeader?.startsWith("Bearer ")
+        ? authHeader.split(" ")[1]
+        : undefined);
 
     if (!token) {
       return res.status(401).json({
@@ -34,6 +36,8 @@ export const verifyToken = async (
 
     const decoded = jwt.verify(token, secret) as AuthUserPayload;
 
+    // console.log(decoded, "decoded");
+
     if (!decoded?.id || !mongoose.Types.ObjectId.isValid(decoded.id)) {
       return res.status(401).json({
         success: false,
@@ -41,7 +45,9 @@ export const verifyToken = async (
       });
     }
 
-    const user = await UsersModel.findById(decoded.id).select("_id role branchId isActive");
+    const user = await UsersModel.findById(decoded.id).select(
+      "_id role branchId isActive",
+    );
 
     if (!user || !user.isActive) {
       return res.status(401).json({
@@ -58,6 +64,7 @@ export const verifyToken = async (
 
     next();
   } catch (error: any) {
+    console.error("verifyToken error:", error.name, error.message);
     return res.status(401).json({
       success: false,
       message: "Invalid or expired token",
