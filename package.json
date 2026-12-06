@@ -7,8 +7,9 @@
   "type": "module",
   "main": "server.ts",
   "scripts": {
-    "start": "tsx server.ts",
-    "dev": "tsx watch server.ts"
+    "start": "node dist/server.js",
+    "build": "tsc",
+    "dev": "nodemon --watch . --ext ts,json --exec tsx server.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

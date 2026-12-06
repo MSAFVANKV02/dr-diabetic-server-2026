@@ -5,7 +5,7 @@ import { asyncHandler, successResponse } from "../../handler/asyncHandler.js";
 import { controllerHandleError } from "../../errors/controllerErrorHandler.js";
 import type { AuthenticatedRequest } from "../../types/global.types.js";
 import { resolveTimeZone, zonedToUtc } from "../../utils/date/dateFormatter.js";
-import { formatGlucoseReading } from "./glucometer.formatter.js";
+import { formatGlucoseReading, normalizeTime } from "./glucometer.formatter.js";
 import mongoose from "mongoose";
 
 // Zod schema for validating incoming glucometer readings
@@ -19,19 +19,7 @@ const createGlucometerSchema = z.object({
   timeZone: z.string().optional(),
 });
 
-const normalizeTime = (t: string): string | null => {
-  const m = /^(\d{1,2}):(\d{2})\s*([AaPp][Mm])?$/.exec(t.trim());
-  if (!m) return null;
-  let h = Number(m[1]);
-  const ap = m[3]?.toUpperCase();
-  if (ap) {
-    if (h < 1 || h > 12) return null;
-    if (ap === "PM" && h !== 12) h += 12;
-    if (ap === "AM" && h === 12) h = 0;
-  }
-  if (h > 23) return null;
-  return `${String(h).padStart(2, "0")}:${m[2]}`;
-};
+
 
 // =====================================================
 // ========== CREATE NEW GLUCOMETER READING ============

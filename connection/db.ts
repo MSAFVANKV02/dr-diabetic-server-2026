@@ -7,7 +7,9 @@ if (!cached) {
 }
 
 const connectDB = async () => {
-  const mongoUri = process.env.MONGODB_URL;
+  const mongoUri = process.env.NODE_ENV === "production"
+    ? process.env.MONGODB_URL
+    : process.env.MONGODB_URL_DEV;
 
   if (!mongoUri) {
     throw new Error("MONGODB_URL is not defined in environment variables");

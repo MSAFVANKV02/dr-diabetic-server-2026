@@ -20,7 +20,15 @@ const PORT = Number(process.env.PORT) || 5001;
 
 app.use(cookieParser());
 
-app.use(cors());
+// app.use(cors());
+app.use(
+  cors({
+    origin: "http://localhost:8081",
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 app.use(express.json());
 app.use(bodyParser.json());
 

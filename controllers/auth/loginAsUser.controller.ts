@@ -92,15 +92,35 @@ export const loginAsUserController = asyncHandler(
 
       res.cookie("auth_token", token, {
         httpOnly: true,
-
         secure: process.env.NODE_ENV === "production",
-
-        sameSite: "strict",
-
+        sameSite: "lax",
         maxAge: 7 * 24 * 60 * 60 * 1000,
+        path: "/",
       });
 
       return successResponse(res, userData, "Login successful");
+    } catch (error) {
+      return controllerHandleError(error, res);
+    }
+  },
+);
+
+
+// ====================================================
+// ============ LOGOUT CONTROLLER =====================
+// ====================================================
+
+export const logoutController = asyncHandler(
+  async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      res.clearCookie("auth_token", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+      });
+
+      return successResponse(res, null, "Logout successful");
     } catch (error) {
       return controllerHandleError(error, res);
     }
